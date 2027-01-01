@@ -1,4 +1,5 @@
 name: HMusic - Build release APK
+# Trigger ARM64 build validation after the HMusic signing setup.
 on:
   workflow_dispatch:
   push:
