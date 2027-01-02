@@ -30,7 +30,7 @@ private class AndroidPlaylistCoverStorage(
         val parsed = Uri.parse(uri)
         when (parsed.scheme) {
             "content", "android.resource" -> context.contentResolver.openInputStream(parsed)?.use { it.readBytes() }
-            "file" -> File(parsed.path ?: return null).readBytes()
+            "file" -> parsed.path?.let(::File)?.takeIf { it.isFile }?.readBytes()
             else -> File(uri).takeIf { it.isFile }?.readBytes()
         }
     }.getOrNull()
