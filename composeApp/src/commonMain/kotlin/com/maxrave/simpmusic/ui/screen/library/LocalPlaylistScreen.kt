@@ -156,6 +156,7 @@ import com.maxrave.simpmusic.extension.getColorFromPalette
 import com.maxrave.simpmusic.extension.getScreenSizeInfo
 import com.maxrave.simpmusic.extension.rememberPaletteColor
 import com.maxrave.simpmusic.getPlatform
+import com.maxrave.simpmusic.ui.component.EditablePlaylistCover
 import com.maxrave.simpmusic.ui.component.SearchBarExit
 import com.maxrave.simpmusic.ui.component.SearchBarEnter
 import com.maxrave.simpmusic.ui.component.AddToPlaylistModalBottomSheet
@@ -557,7 +558,8 @@ fun LocalPlaylistScreen(
                             ) {
                                 // Inner Box — backdrop SOURCE (artwork + overlays only, NO glass)
                                 Box(modifier = Modifier.fillMaxSize().layerBackdrop(artworkBackdrop)) {
-                                    AsyncImage(
+                                    EditablePlaylistCover(
+                                        playlistId = "local:${uiState.id}",
                                         model =
                                             ImageRequest
                                                 .Builder(LocalPlatformContext.current)
@@ -571,11 +573,7 @@ fun LocalPlaylistScreen(
                                         placeholder = painterPlaylistThumbnail(uiState.title, style = typo().labelMedium, 250.dp to 250.dp),
                                         error = painterPlaylistThumbnail(uiState.title, style = typo().labelMedium, 250.dp to 250.dp),
                                         fallback = painterPlaylistThumbnail(uiState.title, style = typo().labelMedium, 250.dp to 250.dp),
-                                        contentDescription = null,
-                                        contentScale = ContentScale.Crop,
-                                        onSuccess = {
-                                            bitmap = it.result.image.toImageBitmap()
-                                        },
+                                        onImageLoaded = { bitmap = it },
                                         modifier = Modifier.fillMaxSize(),
                                     )
                                     // Scrim spans 70% of the artwork (not a fixed 200dp): the shorter the
@@ -756,7 +754,8 @@ fun LocalPlaylistScreen(
                                         horizontalArrangement = Arrangement.spacedBy(24.dp),
                                         verticalAlignment = Alignment.Top,
                                     ) {
-                                        AsyncImage(
+                                        EditablePlaylistCover(
+                                            playlistId = "local:${uiState.id}",
                                             model =
                                                 ImageRequest
                                                     .Builder(LocalPlatformContext.current)
@@ -770,11 +769,7 @@ fun LocalPlaylistScreen(
                                             placeholder = painterPlaylistThumbnail(uiState.title, style = typo().labelMedium, 250.dp to 250.dp),
                                             error = painterPlaylistThumbnail(uiState.title, style = typo().labelMedium, 250.dp to 250.dp),
                                             fallback = painterPlaylistThumbnail(uiState.title, style = typo().labelMedium, 250.dp to 250.dp),
-                                            contentDescription = null,
-                                            contentScale = ContentScale.Crop,
-                                            onSuccess = {
-                                                bitmap = it.result.image.toImageBitmap()
-                                            },
+                                            onImageLoaded = { bitmap = it },
                                             modifier =
                                                 Modifier
                                                     .size(280.dp)
