@@ -12,11 +12,21 @@ import java.io.File
 private class AndroidPlaylistCoverStorage(
     private val directory: File,
     private val playlistId: String,
+    private val context: android.content.Context,
 ) : PlaylistCoverStorage {
     private val coverFile: File
         get() = File(directory, "${playlistId.encodeToByteArray().joinToString("") { it.toUByte().toString(16).padStart(2, '0') }}.jpg")
 
     override fun currentUri(): String? = coverFile.takeIf { it.isFile && it.length() > 0L }?.toURI()?.toString()
+
+    override fun readPickedImageBytes(uri: String): ByteArray? = runCatching {
+        val parsed = Uri.parse(uri)
+        when (parsed.scheme) {
+            "content", "android.resource" -> context.contentResolver.openInputStream(parsed)?.use { it.readBytes() }
+            "file" -> File(parsed.path ?: return null).readBytes()
+            else -> File(uri).takeIf { it.isFile }?.readBytes()
+        }
+    }.getOrNull()
 
     override fun save(bytes: ByteArray): String? = runCatching {
         directory.mkdirs()
@@ -32,18 +42,7 @@ private class AndroidPlaylistCoverStorage(
 actual fun rememberPlaylistCoverStorage(playlistId: String): PlaylistCoverStorage {
     val context = LocalContext.current.applicationContext
     return remember(context, playlistId) {
-        AndroidPlaylistCoverStorage(File(context.filesDir, "playlist_covers"), playlistId)
+        AndroidPlaylistCoverStorage(File(context.filesDir, "playlist_covers"), playlistId, context)
     }
 }
 
-actual fun readPickedImageBytes(uri: String): ByteArray? = runCatching {
-    val parsed = Uri.parse(uri)
-    when (parsed.scheme) {
-        "content", "android.resource" -> {
-            val context = com.maxrave.simpmusic.SimpMusicApplication.instance
-            context.contentResolver.openInputStream(parsed)?.use { it.readBytes() }
-        }
-        "file" -> File(parsed.path ?: return null).readBytes()
-        else -> File(uri).takeIf { it.isFile }?.readBytes()
-    }
-}.getOrNull()
