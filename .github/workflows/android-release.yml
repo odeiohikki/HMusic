@@ -45,6 +45,25 @@ jobs:
           keytool -list -keystore hmusic.jks -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
           echo "HMusic keystore decoded and alias validated."
 
+      # The Discord OAuth client id is compiled into BuildKonfig by composeApp.
+      # Fork PRs do not receive repository secrets and keep the existing Kizzy fallback.
+      - name: Configure Discord OAuth client ID
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          DISCORD_CLIENT_ID: ${{ secrets.DISCORD_CLIENT_ID }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$DISCORD_CLIENT_ID" =~ ^[0-9]+$ ]]; then
+            echo "::error::DISCORD_CLIENT_ID is missing or is not a numeric Discord application ID."
+            exit 1
+          fi
+          touch local.properties
+          tmp_file="$(mktemp)"
+          grep -v '^DISCORD_CLIENT_ID=' local.properties > "$tmp_file" || true
+          printf 'DISCORD_CLIENT_ID=%s\\n' "$DISCORD_CLIENT_ID" >> "$tmp_file"
+          mv "$tmp_file" local.properties
+          echo "Discord OAuth client ID injected into local.properties for BuildKonfig."
+
       - name: Generate library definitions
         run: ./gradlew exportLibraryDefinitions
 
