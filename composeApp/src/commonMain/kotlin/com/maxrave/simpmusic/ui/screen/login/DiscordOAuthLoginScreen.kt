@@ -125,7 +125,7 @@ fun DiscordOAuthLoginScreen(
         when (val current = state) {
             is DiscordLoginState.AwaitingApproval -> uriHandler.openUri(current.authorizeUrl)
             is DiscordLoginState.LoggedIn -> viewModel.makeToast(getString(Res.string.login_success))
-            is DiscordLoginState.Failed -> viewModel.makeToast(getString(Res.string.discord_login_failed))
+            is DiscordLoginState.Failed -> viewModel.makeToast(current.message)
             else -> Unit
         }
     }
@@ -154,6 +154,16 @@ fun DiscordOAuthLoginScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
+
+                if (state is DiscordLoginState.Failed) {
+                    Spacer(Modifier.height(16.dp))
+                    Text(
+                        text = (state as DiscordLoginState.Failed).message,
+                        style = typo().bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                        textAlign = TextAlign.Center,
+                    )
+                }
 
                 Spacer(Modifier.height(32.dp))
 

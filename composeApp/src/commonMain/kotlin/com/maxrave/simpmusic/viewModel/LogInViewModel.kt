@@ -194,7 +194,7 @@ class LogInViewModel(
             if (url != null) {
                 DiscordLoginState.AwaitingApproval(authorizeUrl = url)
             } else {
-                DiscordLoginState.Failed
+                DiscordLoginState.Failed("Discord OAuth is unavailable in this build. Check DISCORD_CLIENT_ID.")
             }
     }
 
@@ -204,8 +204,9 @@ class LogInViewModel(
         if (link.isEmpty()) return
         viewModelScope.launch {
             _discordLoginState.value = DiscordLoginState.CompletingLogin
+            val error = discordRepository.completeLogin(link)
             _discordLoginState.value =
-                if (discordRepository.completeLogin(link)) DiscordLoginState.LoggedIn else DiscordLoginState.Failed
+                if (error == null) DiscordLoginState.LoggedIn else DiscordLoginState.Failed(error)
         }
     }
 
@@ -226,7 +227,7 @@ sealed interface DiscordLoginState {
 
     data object LoggedIn : DiscordLoginState
 
-    data object Failed : DiscordLoginState
+    data class Failed(val message: String) : DiscordLoginState
 }
 
 sealed interface LastfmLoginState {

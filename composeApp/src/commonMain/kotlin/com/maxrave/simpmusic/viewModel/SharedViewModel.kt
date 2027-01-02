@@ -1063,10 +1063,11 @@ class SharedViewModel(
      */
     fun completeDiscordLogin(callbackUrl: String) {
         viewModelScope.launch {
-            if (discordRepository.completeLogin(callbackUrl)) {
+            val error = discordRepository.completeLogin(callbackUrl)
+            if (error == null) {
                 makeToast(getString(Res.string.login_success))
             } else {
-                makeToast(getString(Res.string.discord_login_failed))
+                makeToast(error)
             }
         }
     }
