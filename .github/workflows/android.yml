@@ -98,6 +98,8 @@ jobs:
             exit 1
           fi
           echo "APK generated: ${apks[0]}"
+          echo "Launcher icon resources packaged in the APK:"
+          unzip -l "${apks[0]}" | grep -E 'res/(mipmap|drawable)' | grep -E 'ic_launcher|hmusic_launcher_art|resources\.arsc' || true
           if [ -f hmusic.jks ]; then
             BUILD_TOOLS_DIR="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
             "$BUILD_TOOLS_DIR/apksigner" verify --verbose "${apks[0]}"
