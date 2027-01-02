@@ -96,3 +96,5 @@ jobs:
 # Validate the final Home typography and bundled font resource.
 
 # Rebuild after localized Home library fallback fixes.
+
+# Rebuild after compacting Home local-playlist spacing.
