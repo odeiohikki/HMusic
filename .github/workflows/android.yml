@@ -108,3 +108,5 @@ jobs:
 # Trigger ARM64 validation after fixing QueueBottomSheet callback compatibility.
 
 # Trigger ARM64 validation for local playlist covers, Home spacing, and HMusic launcher icon.
+
+# Re-run the signed ARM64 build after finalizing the Android picker URI handling.
