@@ -171,7 +171,7 @@ fun typo(
                 ),
             bodySmall =
                 TextStyle(
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Normal,
                     fontFamily = editorialFontFamily,
                     color = bodyColor,
@@ -180,7 +180,7 @@ fun typo(
                 ),
             bodyMedium =
                 TextStyle(
-                    fontSize = 13.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Normal,
                     fontFamily = editorialFontFamily,
                     color = bodyColor,
