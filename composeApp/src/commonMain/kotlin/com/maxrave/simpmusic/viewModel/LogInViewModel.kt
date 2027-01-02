@@ -189,13 +189,15 @@ class LogInViewModel(
 
     /** Sends the user to Discord's authorization page (Full builds). */
     fun startDiscordLogin() {
-        val url = discordRepository.startLogin()
-        _discordLoginState.value =
-            if (url != null) {
-                DiscordLoginState.AwaitingApproval(authorizeUrl = url)
-            } else {
-                DiscordLoginState.Failed("Discord OAuth is unavailable in this build. Check DISCORD_CLIENT_ID.")
-            }
+        viewModelScope.launch {
+            val url = discordRepository.startLogin()
+            _discordLoginState.value =
+                if (url != null) {
+                    DiscordLoginState.AwaitingApproval(authorizeUrl = url)
+                } else {
+                    DiscordLoginState.Failed("Discord OAuth is unavailable in this build. Check DISCORD_CLIENT_ID.")
+                }
+        }
     }
 
     /** Finishes the login from the link the user pasted, for when the redirect never reaches the app. */
