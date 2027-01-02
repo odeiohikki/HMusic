@@ -122,7 +122,7 @@ fun QueueBottomSheet(
     onDismiss: () -> Unit,
     navController: NavController,
     onNavigateToOtherScreen: () -> Unit,
-    onShowComments: () -> Unit,
+    onShowComments: () -> Unit = {},
     sharedViewModel: SharedViewModel = koinInject(),
     musicServiceHandler: MediaPlayerHandler = koinInject(),
     dataStoreManager: DataStoreManager = koinInject(),
