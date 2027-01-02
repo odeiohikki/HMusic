@@ -206,6 +206,21 @@ class SearchViewModel(
         }
     }
 
+    /**
+     * Remove one query without changing the repository schema/API: the current repository only
+     * exposes a clear-all operation, so rewrite the remaining unique history entries in place.
+     */
+    fun deleteSearchHistory(query: String) {
+        viewModelScope.launch {
+            val remainingQueries = _searchHistory.value.filterNot { it == query }.asReversed()
+            searchRepository.deleteSearchHistory()
+            remainingQueries.forEach { remainingQuery ->
+                searchRepository.insertSearchHistory(SearchHistory(query = remainingQuery)).collectLatest { }
+            }
+            _searchHistory.value = remainingQueries.asReversed()
+        }
+    }
+
     fun searchSongs(query: String) {
         _searchScreenUIState.value = SearchScreenUIState.Loading
         viewModelScope.launch {
