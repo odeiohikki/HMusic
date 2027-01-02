@@ -922,7 +922,7 @@ fun HomeScreen(
                                     modifier = Modifier.padding(start = 44.dp, top = 2.dp, bottom = 8.dp),
                                 )
                                 if (localHMusicPlaylists.isEmpty()) {
-                                    Text("Você ainda não criou playlists locais.", style = typo().bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 18.dp))
+                                    Text("Você ainda não criou playlists locais.", style = typo().bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 12.dp, bottom = 4.dp))
                                 } else {
                                     LazyRow {
                                         items(localHMusicPlaylists, key = { "hmusic-local-" + it.id }) { playlist ->
