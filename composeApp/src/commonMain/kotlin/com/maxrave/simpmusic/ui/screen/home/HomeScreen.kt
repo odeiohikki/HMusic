@@ -131,6 +131,8 @@ import com.maxrave.common.CHART_SUPPORTED_COUNTRY
 import com.maxrave.domain.data.model.browse.album.Track
 import com.maxrave.domain.utils.Telemetry
 import com.maxrave.domain.data.model.home.HomeItem
+import com.maxrave.domain.data.entities.LocalPlaylistEntity
+import com.maxrave.domain.data.model.searchResult.playlists.PlaylistsResult
 import com.maxrave.domain.data.model.home.chart.Chart
 import com.maxrave.domain.data.model.home.isListenAgain
 import com.maxrave.domain.data.model.home.speedDial
@@ -166,6 +168,7 @@ import com.maxrave.simpmusic.ui.component.ExpandableChip
 import com.maxrave.simpmusic.ui.component.FootgunsStarDialog
 import com.maxrave.simpmusic.ui.component.HelpFeedbackSheet
 import com.maxrave.simpmusic.ui.component.HomeDiscoverSection
+import com.maxrave.simpmusic.ui.component.HomeItemContentPlaylist
 import com.maxrave.simpmusic.ui.component.HomeItem
 import com.maxrave.simpmusic.ui.component.HomeItemContentPlaylist
 import com.maxrave.simpmusic.ui.component.HomeSectionHeader
@@ -210,6 +213,7 @@ import com.maxrave.simpmusic.utils.eligiblePromos
 import com.maxrave.simpmusic.utils.osRequirementOf
 import com.maxrave.simpmusic.viewModel.FOOTGUNS_STAR_KEY
 import com.maxrave.simpmusic.viewModel.HomeViewModel
+import com.maxrave.simpmusic.viewModel.LibraryViewModel
 import com.maxrave.simpmusic.viewModel.HomeViewModel.Companion.HOME_PARAMS_COMMUTE
 import com.maxrave.simpmusic.viewModel.HomeViewModel.Companion.HOME_PARAMS_ENERGIZE
 import com.maxrave.simpmusic.viewModel.HomeViewModel.Companion.HOME_PARAMS_FEEL_GOOD
@@ -312,6 +316,14 @@ fun HomeScreen(
     val scrollState = rememberLazyListState()
     val isScrollingUp by scrollState.isScrollingUp()
     val accountInfo by viewModel.accountInfo.collectAsStateWithLifecycle()
+    val libraryViewModel: LibraryViewModel = koinViewModel()
+    val youtubeLibrary by libraryViewModel.youTubePlaylist.collectAsStateWithLifecycle()
+    val localPlaylists by libraryViewModel.yourLocalPlaylist.collectAsStateWithLifecycle()
+    val accountThumbnail by libraryViewModel.accountThumbnail.collectAsStateWithLifecycle()
+    LaunchedEffect(libraryViewModel) {
+        libraryViewModel.getYouTubePlaylist()
+        libraryViewModel.getLocalPlaylist()
+    }
     val homeData by viewModel.homeItemList.collectAsStateWithLifecycle()
     // Speed dial takes the place of YouTube's Listen again and always stands first.
     val speedDialPins by viewModel.speedDialPins.collectAsStateWithLifecycle()
@@ -851,10 +863,110 @@ fun HomeScreen(
                         )
                         return@Crossfade
                     }
+                    val libraryYouTubePlaylists = youtubeLibrary.data ?: emptyList()
+                    val localHMusicPlaylists = localPlaylists.data ?: emptyList()
+                    val libraryPlaylistIds = remember(libraryYouTubePlaylists) { libraryYouTubePlaylists.map { it.browseId }.toSet() }
+                    val otherYouTubePlaylists = remember(homeData, libraryPlaylistIds) {
+                        homeData.flatMap { it.contents }
+                            .filterIsInstance<PlaylistsResult>()
+                            .distinctBy { it.browseId }
+                            .filterNot { it.browseId in libraryPlaylistIds }
+                    }
                     LazyColumn(
                         state = scrollState,
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 180.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
+                        item(key = "hmusic_youtube_library") {
+                            Column(Modifier.fillMaxWidth().padding(horizontal = 15.dp)) {
+                                Spacer(Modifier.height(with(LocalDensity.current) { topAppBarHeightPx.toDp() } + 8.dp))
+                                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 10.dp)) {
+                                    AsyncImage(
+                                        model = accountThumbnail,
+                                        contentDescription = "Avatar da conta do YouTube",
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.size(34.dp).clip(CircleShape),
+                                    )
+                                    Text("Biblioteca do YouTube", style = typo().titleLarge, modifier = Modifier.padding(start = 10.dp))
+                                }
+                                if (libraryYouTubePlaylists.isEmpty()) {
+                                    Text(
+                                        if (youtubeLibrary is com.maxrave.common.Resource.Loading) "Carregando playlists…" else "Nenhuma playlist na sua biblioteca do YouTube.",
+                                        style = typo().bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.padding(vertical = 18.dp),
+                                    )
+                                } else {
+                                    LazyRow {
+                                        items(libraryYouTubePlaylists, key = { "yt-library-" + it.browseId }) { playlist ->
+                                            HomeItemContentPlaylist(
+                                                onClick = { navController.navigate(PlaylistDestination(playlist.browseId, isYourYouTubePlaylist = true)) },
+                                                data = playlist,
+                                                thumbSize = 125.dp,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        item(key = "hmusic_local_playlists") {
+                            Column(Modifier.fillMaxWidth().padding(horizontal = 15.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Box(
+                                        Modifier.size(34.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Text("H", color = MaterialTheme.colorScheme.onPrimary, style = typo().titleMedium)
+                                    }
+                                    Text("Suas playlists do HMusic", style = typo().titleLarge, modifier = Modifier.padding(start = 10.dp))
+                                }
+                                Text(
+                                    "Criadas e organizadas neste aplicativo",
+                                    style = typo().bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(start = 44.dp, top = 2.dp, bottom = 8.dp),
+                                )
+                                if (localHMusicPlaylists.isEmpty()) {
+                                    Text("Você ainda não criou playlists locais.", style = typo().bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 18.dp))
+                                } else {
+                                    LazyRow {
+                                        items(localHMusicPlaylists, key = { "hmusic-local-" + it.id }) { playlist ->
+                                            HomeItemContentPlaylist(
+                                                onClick = { navController.navigate(com.maxrave.simpmusic.ui.navigation.destination.list.LocalPlaylistDestination(playlist.id)) },
+                                                data = playlist,
+                                                thumbSize = 125.dp,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        item(key = "hmusic_other_youtube_playlists") {
+                            Column(Modifier.fillMaxWidth().padding(horizontal = 15.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 8.dp)) {
+                                    Box(
+                                        Modifier.size(34.dp).clip(CircleShape).background(Color(0xFFFF0033)),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Text("▶", color = Color.White, style = typo().titleSmall)
+                                    }
+                                    Text("Playlists do YouTube", style = typo().titleLarge, modifier = Modifier.padding(start = 10.dp))
+                                }
+                                if (otherYouTubePlaylists.isEmpty()) {
+                                    Text("Outras playlists do YouTube aparecerão aqui.", style = typo().bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 18.dp))
+                                } else {
+                                    LazyRow {
+                                        items(otherYouTubePlaylists, key = { "yt-other-" + it.browseId }) { playlist ->
+                                            HomeItemContentPlaylist(
+                                                onClick = { navController.navigate(PlaylistDestination(playlist.browseId)) },
+                                                data = playlist,
+                                                thumbSize = 125.dp,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
                         itemsIndexed(homeShelves, key = { index, item ->
                             // One key whatever stands in it, so a new pin leaves it on the page it is on.
                             if (index == 0 && dial.isNotEmpty()) {
