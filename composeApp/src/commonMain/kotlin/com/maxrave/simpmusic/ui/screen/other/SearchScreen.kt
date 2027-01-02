@@ -1436,3 +1436,5 @@ enum class SearchUIType {
     SEARCH_SUGGESTIONS,
     SEARCH_RESULTS,
 }
+
+// Search UI refinements: Home shortcut, per-query history removal, and primary filter ordering.
