@@ -735,6 +735,7 @@ fun HomeItemContentPlaylist(
                         placeholder = placeholderPainter,
                         error = placeholderPainter,
                         fallback = placeholderPainter,
+                        editable = false,
                         modifier =
                             (if (fillMaxWidth) Modifier.fillMaxWidth() else Modifier.size(thumbSize))
                                 .aspectRatio(1f)
