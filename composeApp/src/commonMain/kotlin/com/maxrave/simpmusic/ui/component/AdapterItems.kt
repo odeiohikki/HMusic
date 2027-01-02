@@ -709,8 +709,8 @@ fun HomeItemContentPlaylist(
             val customCoverId =
                 when (data) {
                     is LocalPlaylistEntity -> "local:${data.id}"
-                    is PlaylistsResult -> "youtube:${data.browseId}"
-                    is PlaylistEntity -> "youtube:${data.id}"
+                    is PlaylistsResult -> "youtube:${data.browseId.removePrefix("VL")}"
+                    is PlaylistEntity -> "youtube:${data.id.removePrefix("VL")}"
                     else -> null
                 }
             val placeholderPainter =
