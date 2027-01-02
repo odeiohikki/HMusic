@@ -117,6 +117,7 @@ import com.maxrave.domain.data.model.home.SpeedDialPin
 import com.maxrave.domain.data.model.searchResult.songs.Artist
 import com.maxrave.domain.utils.toSongEntity
 import com.maxrave.logger.Logger
+import com.maxrave.simpmusic.ui.component.EditablePlaylistCover
 import com.maxrave.simpmusic.ui.component.SearchBarExit
 import com.maxrave.simpmusic.ui.component.SearchBarEnter
 import com.maxrave.simpmusic.ui.component.rememberHolderPainter
@@ -428,7 +429,8 @@ fun PlaylistScreen(
                                             ) {
                                                 // Inner Box — backdrop SOURCE (artwork + overlays only, NO glass)
                                                 Box(modifier = Modifier.fillMaxSize().layerBackdrop(artworkBackdrop)) {
-                                                    AsyncImage(
+                                                    EditablePlaylistCover(
+                                                        playlistId = "youtube:${data.id}",
                                                         model =
                                                             ImageRequest
                                                                 .Builder(LocalPlatformContext.current)
@@ -441,11 +443,8 @@ fun PlaylistScreen(
                                                                 .build(),
                                                         placeholder = rememberHolderPainter(),
                                                         error = rememberHolderPainter(),
-                                                        contentDescription = null,
-                                                        contentScale = ContentScale.Crop,
-                                                        onSuccess = {
-                                                            bitmap = it.result.image.toImageBitmap()
-                                                        },
+                                                        fallback = rememberHolderPainter(),
+                                                        onImageLoaded = { bitmap = it },
                                                         modifier = Modifier.fillMaxSize(),
                                                     )
                                                     // Scrim spans 70% of the artwork (not a fixed 200dp): the
@@ -605,7 +604,8 @@ fun PlaylistScreen(
                                                         horizontalArrangement = Arrangement.spacedBy(24.dp),
                                                         verticalAlignment = Alignment.Top,
                                                     ) {
-                                                        AsyncImage(
+                                                        EditablePlaylistCover(
+                                                            playlistId = "youtube:${data.id}",
                                                             model =
                                                                 ImageRequest
                                                                     .Builder(LocalPlatformContext.current)
@@ -618,11 +618,8 @@ fun PlaylistScreen(
                                                                     .build(),
                                                             placeholder = rememberHolderPainter(),
                                                             error = rememberHolderPainter(),
-                                                            contentDescription = null,
-                                                            contentScale = ContentScale.Crop,
-                                                            onSuccess = {
-                                                                bitmap = it.result.image.toImageBitmap()
-                                                            },
+                                                            fallback = rememberHolderPainter(),
+                                                            onImageLoaded = { bitmap = it },
                                                             modifier =
                                                                 Modifier
                                                                     .size(280.dp)
