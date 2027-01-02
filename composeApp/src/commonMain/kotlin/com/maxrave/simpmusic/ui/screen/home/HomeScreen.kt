@@ -874,7 +874,7 @@ fun HomeScreen(
                     ) {
                         item(key = "hmusic_youtube_library") {
                             Column(Modifier.fillMaxWidth().padding(horizontal = 15.dp)) {
-                                Spacer(Modifier.height(with(LocalDensity.current) { topAppBarHeightPx.toDp() } + 2.dp))
+                                Spacer(Modifier.height(with(LocalDensity.current) { topAppBarHeightPx.toDp() } + 8.dp))
                                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 10.dp)) {
                                     AsyncImage(
                                         model = accountThumbnail,
@@ -1015,7 +1015,7 @@ fun HomeScreen(
                                         // sit right under the chips.
                                         Spacer(
                                             Modifier.height(
-                                                with(LocalDensity.current) { topAppBarHeightPx.toDp() } + 8.dp,
+                                                with(LocalDensity.current) { topAppBarHeightPx.toDp() } + 2.dp,
                                             ),
                                         )
                                     }
