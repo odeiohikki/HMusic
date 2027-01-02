@@ -94,3 +94,5 @@ jobs:
 # Rebuild after Home playlist sections update.
 
 # Validate the final Home typography and bundled font resource.
+
+# Rebuild after localized Home library fallback fixes.
