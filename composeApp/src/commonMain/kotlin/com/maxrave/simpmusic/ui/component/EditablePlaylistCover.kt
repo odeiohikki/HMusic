@@ -19,7 +19,6 @@ import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
 import coil3.toImageBitmap
 import com.maxrave.simpmusic.expect.ui.photoPickerResult
-import com.maxrave.simpmusic.expect.ui.readPickedImageBytes
 import com.maxrave.simpmusic.expect.ui.rememberPlaylistCoverStorage
 
 /**
@@ -44,7 +43,7 @@ fun EditablePlaylistCover(
     val picker = photoPickerResult { pickedUri = it }
 
     LaunchedEffect(pickedUri) {
-        cropBytes = pickedUri?.let(readPickedImageBytes)
+        cropBytes = pickedUri?.let(storage::readPickedImageBytes)
     }
 
     Box(modifier = modifier.clickable { picker.launch() }) {
