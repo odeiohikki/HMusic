@@ -149,12 +149,12 @@ import com.maxrave.simpmusic.ui.component.selection.SelectedSongsBottomSheet
 import com.maxrave.simpmusic.ui.component.selection.SongSelectionTopAppBar
 import com.maxrave.simpmusic.ui.component.selection.rememberSongSelectionState
 import com.maxrave.simpmusic.ui.icon.ArrowBackIosNew
-import com.maxrave.simpmusic.ui.icon.ArrowOutward
 import com.maxrave.simpmusic.ui.icon.Close
 import com.maxrave.simpmusic.ui.icon.GraphicEq
 import com.maxrave.simpmusic.ui.icon.History
 import com.maxrave.simpmusic.ui.icon.Search
 import com.maxrave.simpmusic.ui.icon.SimpIcons
+import com.maxrave.simpmusic.ui.navigation.destination.home.HomeDestination
 import com.maxrave.simpmusic.ui.navigation.destination.home.MoodDestination
 import com.maxrave.simpmusic.ui.navigation.destination.list.AlbumDestination
 import com.maxrave.simpmusic.ui.navigation.destination.list.ArtistDestination
@@ -636,13 +636,12 @@ fun SearchScreen(
                                     Spacer(modifier = Modifier.weight(1f))
                                     IconButton(
                                         onClick = {
-                                            searchText = historyItem
-                                            focusRequester.requestFocus()
+                                            searchViewModel.deleteSearchHistory(historyItem)
                                         },
                                     ) {
                                         Icon(
-                                            imageVector = SimpIcons.ArrowOutward,
-                                            contentDescription = "Search suggestion",
+                                            imageVector = SimpIcons.Close,
+                                            contentDescription = "Remove search from history",
                                             modifier = Modifier.size(24.dp),
                                         )
                                     }
@@ -1095,8 +1094,28 @@ fun SearchScreen(
                 windowInsets = WindowInsets(0),
             )
         }
-        // Search Bar with Animated Placeholder
-        SearchBar(
+        // Search Bar with an unobtrusive route back to the app Home on the landing state.
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (searchUIType == SearchUIType.EMPTY) {
+                IconButton(
+                    onClick = { navController.navigate(HomeDestination) },
+                    modifier =
+                        Modifier
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.surfaceVariant),
+                ) {
+                    Icon(
+                        imageVector = SimpIcons.ArrowBackIosNew,
+                        contentDescription = "Back to Home",
+                    )
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+            }
+            SearchBar(
             inputField = {
                 SearchBarDefaults.InputField(
                     query = searchText,
@@ -1218,16 +1237,17 @@ fun SearchScreen(
             onExpandedChange = {},
             modifier =
                 Modifier
-                    .fillMaxWidth()
+                    .weight(1f)
                     .focusRequester(focusRequester)
                     .onFocusChanged {
                         isFocused = it.isFocused
-                    }.padding(horizontal = 16.dp),
+                    },
             shape = RoundedCornerShape(8.dp),
             // See the note on SongSelectionTopAppBar above — the Column owns the status-bar inset.
             windowInsets = WindowInsets(0),
             content = {},
-        )
+            )
+        }
                 // Filter chips ride along inside the blurred block instead of sitting in the
                 // results branch. That way searchBarHeight covers them too, results scroll
                 // underneath the whole thing, and the glass has something to blur.
@@ -1240,7 +1260,23 @@ fun SearchScreen(
                                     .padding(top = 10.dp)
                                     .padding(horizontal = 12.dp),
                         ) {
-                            SearchType.entries.forEach { id ->
+                            val orderedSearchTypes =
+                                listOf(
+                                    SearchType.ALL,
+                                    SearchType.SONGS,
+                                    SearchType.ARTISTS,
+                                    SearchType.ALBUMS,
+                                    SearchType.VIDEOS,
+                                ) + SearchType.entries.filterNot {
+                                    it in setOf(
+                                        SearchType.ALL,
+                                        SearchType.SONGS,
+                                        SearchType.ARTISTS,
+                                        SearchType.ALBUMS,
+                                        SearchType.VIDEOS,
+                                    )
+                                }
+                            orderedSearchTypes.forEach { id ->
                                 val isSelected = id == searchScreenState.searchType
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Chip(
