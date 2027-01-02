@@ -917,6 +917,10 @@ fun NowPlayingScreenContent(
             onDismiss = {
                 showQueueBottomSheet = false
             },
+            onShowComments = {
+                commentDraft = ""
+                showCommentsSheet = true
+            },
             navController = navController,
             onNavigateToOtherScreen = {
                 showQueueBottomSheet = false
