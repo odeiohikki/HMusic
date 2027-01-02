@@ -50,6 +50,16 @@ jobs:
           keytool -list -keystore hmusic.jks -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
           echo "HMusic keystore decoded and alias validated."
 
+      - name: Fetch Newsreader font resource
+        run: |
+          set -euo pipefail
+          mkdir -p composeApp/src/commonMain/composeResources/font
+          curl --fail --location --retry 3 \
+            "https://fonts.gstatic.com/s/newsreader/v26/cY9qfjOCX1hbuyalUrK49dLac06G1ZGsZBtoBCzBDXXD9JVF438weI_ADA.ttf" \
+            --output composeApp/src/commonMain/composeResources/font/newsreader.ttf
+          test -s composeApp/src/commonMain/composeResources/font/newsreader.ttf
+          file composeApp/src/commonMain/composeResources/font/newsreader.ttf
+
       - name: Generate library definitions
         run: ./gradlew exportLibraryDefinitions
 
