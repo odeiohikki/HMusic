@@ -1050,20 +1050,6 @@ private fun ExpressiveConnectedGroup(
                 )
             }
         }
-        FeatureTip("player_comments", Modifier.weight(1f).fillMaxHeight()) {
-            ExpressiveConnectedSlot(
-                shape = if (state.hasAgent) middle else endCap,
-                onClick = { actions.onShowComments() },
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                Icon(
-                    imageVector = SimpIcons.CommentOutline,
-                    contentDescription = stringResource(Res.string.comments),
-                    tint = colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(22.dp),
-                )
-            }
-        }
         if (state.hasAgent) {
             ExpressiveConnectedSlot(shape = endCap, onClick = actions.onShowAgent) {
                 AgentMark(tint = colorScheme.onSurfaceVariant, size = 22.dp)
