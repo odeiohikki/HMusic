@@ -132,8 +132,6 @@ import com.maxrave.domain.data.model.browse.album.Track
 import com.maxrave.domain.utils.Telemetry
 import com.maxrave.domain.data.model.home.HomeItem
 import com.maxrave.domain.data.entities.LocalPlaylistEntity
-import com.maxrave.domain.data.model.searchResult.playlists.PlaylistsResult
-import com.maxrave.domain.utils.LocalResource
 import com.maxrave.domain.data.model.home.chart.Chart
 import com.maxrave.domain.data.model.home.isListenAgain
 import com.maxrave.domain.data.model.home.speedDial
@@ -867,13 +865,6 @@ fun HomeScreen(
                     }
                     val libraryYouTubePlaylists = youtubeLibrary.data ?: emptyList()
                     val localHMusicPlaylists = localPlaylists.data ?: emptyList()
-                    val libraryPlaylistIds = remember(libraryYouTubePlaylists) { libraryYouTubePlaylists.map { it.browseId }.toSet() }
-                    val otherYouTubePlaylists = remember(homeData, libraryPlaylistIds) {
-                        homeData.flatMap { it.contents }
-                            .filterIsInstance<PlaylistsResult>()
-                            .distinctBy { it.browseId }
-                            .filterNot { it.browseId in libraryPlaylistIds }
-                    }
                     LazyColumn(
                         state = scrollState,
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 180.dp),
@@ -893,7 +884,7 @@ fun HomeScreen(
                                 }
                                 if (libraryYouTubePlaylists.isEmpty()) {
                                     Text(
-                                        if (youtubeLibrary is LocalResource.Loading) "Carregando playlists…" else "Nenhuma playlist na sua biblioteca do YouTube.",
+                                        if (youtubeLibrary is com.maxrave.domain.utils.LocalResource.Loading) "Carregando playlists…" else "Nenhuma playlist na sua biblioteca do YouTube.",
                                         style = typo().bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.padding(vertical = 18.dp),
@@ -935,32 +926,6 @@ fun HomeScreen(
                                         items(localHMusicPlaylists, key = { "hmusic-local-" + it.id }) { playlist ->
                                             HomeItemContentPlaylist(
                                                 onClick = { navController.navigate(LocalPlaylistDestination(playlist.id)) },
-                                                data = playlist,
-                                                thumbSize = 125.dp,
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        item(key = "hmusic_other_youtube_playlists") {
-                            Column(Modifier.fillMaxWidth().padding(horizontal = 15.dp)) {
-                                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 8.dp)) {
-                                    Box(
-                                        Modifier.size(34.dp).clip(CircleShape).background(Color(0xFFFF0033)),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        Text("▶", color = Color.White, style = typo().titleSmall)
-                                    }
-                                    Text("Playlists do YouTube", style = typo().titleLarge, modifier = Modifier.padding(start = 10.dp))
-                                }
-                                if (otherYouTubePlaylists.isEmpty()) {
-                                    Text("Outras playlists do YouTube aparecerão aqui.", style = typo().bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 18.dp))
-                                } else {
-                                    LazyRow {
-                                        items(otherYouTubePlaylists, key = { "yt-other-" + it.browseId }) { playlist ->
-                                            HomeItemContentPlaylist(
-                                                onClick = { navController.navigate(PlaylistDestination(playlist.browseId)) },
                                                 data = playlist,
                                                 thumbSize = 125.dp,
                                             )
