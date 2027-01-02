@@ -133,6 +133,7 @@ import com.maxrave.domain.utils.Telemetry
 import com.maxrave.domain.data.model.home.HomeItem
 import com.maxrave.domain.data.entities.LocalPlaylistEntity
 import com.maxrave.domain.data.model.searchResult.playlists.PlaylistsResult
+import com.maxrave.domain.utils.LocalResource
 import com.maxrave.domain.data.model.home.chart.Chart
 import com.maxrave.domain.data.model.home.isListenAgain
 import com.maxrave.domain.data.model.home.speedDial
@@ -202,6 +203,7 @@ import com.maxrave.simpmusic.ui.navigation.destination.library.LibraryDynamicPla
 import com.maxrave.simpmusic.ui.navigation.destination.list.ArtistDestination
 import com.maxrave.simpmusic.ui.navigation.destination.list.PodcastDestination
 import com.maxrave.simpmusic.ui.navigation.destination.list.PlaylistDestination
+import com.maxrave.simpmusic.ui.navigation.destination.list.LocalPlaylistDestination
 import com.maxrave.simpmusic.ui.navigation.destination.login.LoginDestination
 import com.maxrave.simpmusic.ui.screen.library.LibraryDynamicPlaylistType
 import com.maxrave.simpmusic.ui.theme.ArtworkShape
@@ -891,7 +893,7 @@ fun HomeScreen(
                                 }
                                 if (libraryYouTubePlaylists.isEmpty()) {
                                     Text(
-                                        if (youtubeLibrary is com.maxrave.common.Resource.Loading) "Carregando playlists…" else "Nenhuma playlist na sua biblioteca do YouTube.",
+                                        if (youtubeLibrary is LocalResource.Loading) "Carregando playlists…" else "Nenhuma playlist na sua biblioteca do YouTube.",
                                         style = typo().bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.padding(vertical = 18.dp),
@@ -932,7 +934,7 @@ fun HomeScreen(
                                     LazyRow {
                                         items(localHMusicPlaylists, key = { "hmusic-local-" + it.id }) { playlist ->
                                             HomeItemContentPlaylist(
-                                                onClick = { navController.navigate(com.maxrave.simpmusic.ui.navigation.destination.list.LocalPlaylistDestination(playlist.id)) },
+                                                onClick = { navController.navigate(LocalPlaylistDestination(playlist.id)) },
                                                 data = playlist,
                                                 thumbSize = 125.dp,
                                             )
