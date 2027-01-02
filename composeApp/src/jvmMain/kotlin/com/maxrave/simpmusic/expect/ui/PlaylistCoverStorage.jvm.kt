@@ -12,6 +12,11 @@ private class JvmPlaylistCoverStorage(private val playlistId: String) : Playlist
         get() = File(File(System.getProperty("user.home"), ".hmusic/playlist_covers"), "${playlistId.encodeToByteArray().joinToString("") { it.toUByte().toString(16).padStart(2, '0') }}.jpg")
 
     override fun currentUri(): String? = coverFile.takeIf { it.isFile }?.toURI()?.toString()
+    override fun readPickedImageBytes(uri: String): ByteArray? = runCatching {
+        val file = if (uri.startsWith("file:")) java.net.URI(uri).let(::File) else File(uri)
+        file.takeIf { it.isFile }?.readBytes()
+    }.getOrNull()
+
     override fun save(bytes: ByteArray): String? = runCatching {
         coverFile.parentFile?.mkdirs()
         coverFile.writeBytes(bytes)
@@ -21,8 +26,3 @@ private class JvmPlaylistCoverStorage(private val playlistId: String) : Playlist
 
 @Composable
 actual fun rememberPlaylistCoverStorage(playlistId: String): PlaylistCoverStorage = remember(playlistId) { JvmPlaylistCoverStorage(playlistId) }
-
-actual fun readPickedImageBytes(uri: String): ByteArray? = runCatching {
-    val file = if (uri.startsWith("file:")) java.net.URI(uri).let(::File) else File(uri)
-    file.takeIf { it.isFile }?.readBytes()
-}.getOrNull()
