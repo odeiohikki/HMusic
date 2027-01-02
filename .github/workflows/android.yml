@@ -61,6 +61,7 @@ jobs:
           file composeApp/src/commonMain/composeResources/font/newsreader.ttf
 
       # The Discord OAuth client id is compiled into BuildKonfig by composeApp.
+      # The core submodule persists the PKCE state/verifier before the browser is opened.
       # Fork PRs do not receive repository secrets and keep the existing Kizzy fallback.
       - name: Configure Discord OAuth client ID
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
