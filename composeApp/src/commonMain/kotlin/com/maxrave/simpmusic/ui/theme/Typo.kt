@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.Font
 import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.poppins_medium
+import simpmusic.composeapp.generated.resources.newsreader
 
 /** The app's text font: the device's own with "Use system font" on ([LocalSystemFont]), Poppins otherwise. */
 @Composable
@@ -119,6 +120,7 @@ fun typo(
     forceDark: Boolean = LocalForceDarkText.current,
 ): Typography {
     val fontFamily = fontFamily()
+    val editorialFontFamily = FontFamily(Font(Res.font.newsreader, FontWeight.Normal, FontStyle.Normal))
 
     // Titles were pure white, everything else muted gray (#A8A8A8) in the old dark-only palette.
     // forceDark keeps that; otherwise both come from the scheme (theme-aware light/dark).
@@ -171,7 +173,7 @@ fun typo(
                 TextStyle(
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Normal,
-                    fontFamily = fontFamily,
+                    fontFamily = editorialFontFamily,
                     color = bodyColor,
                     textDirection = textDirection,
                     textAlign = textAlign,
@@ -180,7 +182,7 @@ fun typo(
                 TextStyle(
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Normal,
-                    fontFamily = fontFamily,
+                    fontFamily = editorialFontFamily,
                     color = bodyColor,
                     textDirection = textDirection,
                     textAlign = textAlign,
@@ -225,7 +227,7 @@ fun typo(
                 TextStyle(
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
-                    fontFamily = fontFamily,
+                    fontFamily = editorialFontFamily,
                     color = bodyColor,
                     textDirection = textDirection,
                     textAlign = textAlign,
@@ -234,7 +236,7 @@ fun typo(
                 TextStyle(
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
-                    fontFamily = fontFamily,
+                    fontFamily = editorialFontFamily,
                     color = bodyColor,
                     textDirection = textDirection,
                     textAlign = textAlign,
