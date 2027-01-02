@@ -35,6 +35,7 @@ fun EditablePlaylistCover(
     error: Painter? = null,
     fallback: Painter? = null,
     onImageLoaded: ((ImageBitmap) -> Unit)? = null,
+    editable: Boolean = true,
 ) {
     val storage = rememberPlaylistCoverStorage(playlistId)
     var overrideUri by remember(playlistId) { mutableStateOf(storage.currentUri()) }
@@ -46,7 +47,7 @@ fun EditablePlaylistCover(
         cropBytes = pickedUri?.let(storage::readPickedImageBytes)
     }
 
-    Box(modifier = modifier.clickable { picker.launch() }) {
+    Box(modifier = if (editable) modifier.clickable { picker.launch() } else modifier) {
         AsyncImage(
             model = overrideUri ?: model,
             contentDescription = "Capa da playlist. Toque para personalizar",
