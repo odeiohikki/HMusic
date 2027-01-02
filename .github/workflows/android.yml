@@ -77,7 +77,7 @@ jobs:
           grep -v '^DISCORD_CLIENT_ID=' local.properties > "$tmp_file" || true
           printf 'DISCORD_CLIENT_ID=%s\n' "$DISCORD_CLIENT_ID" >> "$tmp_file"
           mv "$tmp_file" local.properties
-          echo "Discord OAuth client ID injected into local.properties for BuildKonfig."
+          echo "Discord OAuth client ID injected into local.properties; BuildKonfig will compile it."
 
       - name: Generate library definitions
         run: ./gradlew exportLibraryDefinitions
