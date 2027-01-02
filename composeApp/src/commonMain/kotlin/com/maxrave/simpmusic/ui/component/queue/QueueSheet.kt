@@ -79,7 +79,6 @@ import com.maxrave.domain.data.model.browse.album.Track
 import com.maxrave.domain.data.model.mediaService.QueueSource
 import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.domain.mediaservice.handler.MediaPlayerHandler
-import com.maxrave.domain.mediaservice.handler.RepeatState
 import com.maxrave.domain.utils.toSongEntity
 import com.maxrave.simpmusic.extension.LeftToRight
 import com.maxrave.simpmusic.extension.getScreenSizeInfo
@@ -92,10 +91,9 @@ import com.maxrave.simpmusic.ui.component.SongFullWidthItems
 import com.maxrave.simpmusic.ui.component.rememberSurfaceDarkColors
 import com.maxrave.simpmusic.ui.icon.AllInclusive
 import com.maxrave.simpmusic.ui.icon.AvTimer
+import com.maxrave.simpmusic.ui.icon.CommentOutline
 import com.maxrave.simpmusic.ui.icon.Pause
 import com.maxrave.simpmusic.ui.icon.PlayArrow
-import com.maxrave.simpmusic.ui.icon.Repeat
-import com.maxrave.simpmusic.ui.icon.RepeatOne
 import com.maxrave.simpmusic.ui.icon.Shuffle
 import com.maxrave.simpmusic.ui.icon.SimpIcons
 import com.maxrave.simpmusic.ui.screen.player.deriveOrderIndex
@@ -114,9 +112,6 @@ import simpmusic.composeapp.generated.resources.play
 import simpmusic.composeapp.generated.resources.playing_from
 import simpmusic.composeapp.generated.resources.playing_from_queue
 import simpmusic.composeapp.generated.resources.queue
-import simpmusic.composeapp.generated.resources.repeat
-import simpmusic.composeapp.generated.resources.repeat_all
-import simpmusic.composeapp.generated.resources.repeat_one
 import simpmusic.composeapp.generated.resources.shuffle
 import simpmusic.composeapp.generated.resources.timer
 import kotlin.math.roundToInt
@@ -127,6 +122,7 @@ fun QueueBottomSheet(
     onDismiss: () -> Unit,
     navController: NavController,
     onNavigateToOtherScreen: () -> Unit,
+    onShowComments: () -> Unit,
     sharedViewModel: SharedViewModel = koinInject(),
     musicServiceHandler: MediaPlayerHandler = koinInject(),
     dataStoreManager: DataStoreManager = koinInject(),
@@ -242,17 +238,12 @@ fun QueueBottomSheet(
                                     QueueControl(SimpIcons.Shuffle, stringResource(Res.string.shuffle), controller.isShuffle, Modifier.weight(1f)) {
                                         sharedViewModel.onUIEvent(UIEvent.Shuffle)
                                     }
-                                    val repeat = controller.repeatState
                                     QueueControl(
-                                        if (repeat is RepeatState.One) SimpIcons.RepeatOne else SimpIcons.Repeat,
-                                        stringResource(when (repeat) {
-                                            RepeatState.None -> Res.string.repeat
-                                            RepeatState.All -> Res.string.repeat_all
-                                            RepeatState.One -> Res.string.repeat_one
-                                        }),
-                                        repeat !is RepeatState.None,
+                                        SimpIcons.CommentOutline,
+                                        "Comentários",
+                                        false,
                                         Modifier.weight(1f),
-                                    ) { sharedViewModel.onUIEvent(UIEvent.Repeat) }
+                                    ) { onShowComments() }
                                     QueueControl(
                                         SimpIcons.AvTimer,
                                         stringResource(Res.string.timer),
