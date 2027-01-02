@@ -14,10 +14,17 @@ private class AndroidPlaylistCoverStorage(
     private val playlistId: String,
     private val context: android.content.Context,
 ) : PlaylistCoverStorage {
-    private val coverFile: File
-        get() = File(directory, "${playlistId.encodeToByteArray().joinToString("") { it.toUByte().toString(16).padStart(2, '0') }}.jpg")
+    private val filePrefix: String
+        get() = playlistId.encodeToByteArray().joinToString("") { it.toUByte().toString(16).padStart(2, '0') } + "-"
 
-    override fun currentUri(): String? = coverFile.takeIf { it.isFile && it.length() > 0L }?.toURI()?.toString()
+    private fun coverFile(bytes: ByteArray): File = File(directory, filePrefix + bytes.contentHashCode().toUInt().toString(16) + ".jpg")
+
+    override fun currentUri(): String? =
+        directory.listFiles()
+            ?.filter { it.name.startsWith(filePrefix) && it.isFile && it.length() > 0L }
+            ?.maxByOrNull { it.lastModified() }
+            ?.toURI()
+            ?.toString()
 
     override fun readPickedImageBytes(uri: String): ByteArray? = runCatching {
         val parsed = Uri.parse(uri)
@@ -30,11 +37,13 @@ private class AndroidPlaylistCoverStorage(
 
     override fun save(bytes: ByteArray): String? = runCatching {
         directory.mkdirs()
-        val temporary = File(directory, coverFile.name + ".tmp")
+        val destination = coverFile(bytes)
+        val temporary = File(directory, destination.name + ".tmp")
         temporary.writeBytes(bytes)
-        if (coverFile.exists()) coverFile.delete()
-        check(temporary.renameTo(coverFile)) { "Could not finalize playlist cover" }
-        coverFile.toURI().toString()
+        if (destination.exists()) destination.delete()
+        check(temporary.renameTo(destination)) { "Could not finalize playlist cover" }
+        directory.listFiles()?.filter { it.name.startsWith(filePrefix) && it != destination }?.forEach { it.delete() }
+        destination.toURI().toString()
     }.getOrNull()
 }
 
