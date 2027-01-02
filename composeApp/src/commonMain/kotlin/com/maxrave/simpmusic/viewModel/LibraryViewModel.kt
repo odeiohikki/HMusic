@@ -272,10 +272,26 @@ class LibraryViewModel(
     }
 
     fun getYouTubePlaylist() {
-        _youTubePlaylist.value = LocalResource.Loading()
+        // Keep the last successful library list visible while refreshing. A transient
+        // network/account/locale response must not replace cached playlists with an empty state.
+        val hasCachedPlaylists = !_youTubePlaylist.value.data.isNullOrEmpty()
+        if (!hasCachedPlaylists) {
+            _youTubePlaylist.value = LocalResource.Loading()
+        }
         viewModelScope.launch {
-            playlistRepository.getLibraryPlaylist().collect { data ->
-                _youTubePlaylist.value = LocalResource.Success(data ?: emptyList())
+            try {
+                playlistRepository.getLibraryPlaylist().collect { data ->
+                    if (data != null) {
+                        _youTubePlaylist.value = LocalResource.Success(data)
+                    } else if (_youTubePlaylist.value.data.isNullOrEmpty()) {
+                        _youTubePlaylist.value = LocalResource.Success(emptyList())
+                    }
+                }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // Retain a previously loaded list on transient failures. On the first
+                // failed load, leave Loading in place rather than claiming the library is empty.
             }
         }
     }
