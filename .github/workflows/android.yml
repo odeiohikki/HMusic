@@ -106,3 +106,5 @@ jobs:
 # Trigger ARM64 validation after moving the player repeat/comments controls.
 
 # Trigger ARM64 validation after fixing QueueBottomSheet callback compatibility.
+
+# Trigger ARM64 validation for local playlist covers, Home spacing, and HMusic launcher icon.
