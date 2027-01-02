@@ -92,3 +92,5 @@ jobs:
           retention-days: 14
 
 # Rebuild after Home playlist sections update.
+
+# Validate the final Home typography and bundled font resource.
