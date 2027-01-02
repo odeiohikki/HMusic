@@ -1132,26 +1132,7 @@ fun NowPlayingContentSpotify(
                                                         overflow = TextOverflow.Ellipsis,
                                                     )
                                                 }
-                                                // Comments: YouTube Music's comment sheet for this track. The bubble
-                                                // fills its 20×20 live area, so its corners reach 13.3dp from the
-                                                // centre, past the 24dp circle the buttons beside it clip to: this
-                                                // one clips to 28dp in the same 24dp slot.
-                                                Box(modifier = Modifier.size(24.dp)) {
-                                                    FeatureTip("player_comments", Modifier.requiredSize(28.dp)) {
-                                                        IconButton(
-                                                            modifier = Modifier.fillMaxSize().clip(CircleShape),
-                                                            onClick = {
-                                                                actions.onShowComments()
-                                                            },
-                                                        ) {
-                                                            Icon(
-                                                                imageVector = SimpIcons.CommentOutline,
-                                                                tint = Color.White,
-                                                                contentDescription = stringResource(Res.string.comments),
-                                                            )
-                                                        }
-                                                    }
-                                                }
+
                                                 if (state.hasAgent) {
                                                     IconButton(
                                                         modifier = Modifier.size(24.dp).clip(CircleShape),
