@@ -100,3 +100,5 @@ jobs:
 # Rebuild after compacting Home local-playlist spacing.
 
 # Rebuild after Search screen navigation, history deletion, and filter ordering.
+
+# Trigger ARM64 validation after restoring the SearchScreen icon import.
