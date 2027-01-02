@@ -341,11 +341,11 @@ fun HomeScreen(
     val homeShelves =
         remember(homeData, accountInfo, dial.isEmpty(), speedDialTitle) {
             val shelves =
-                if (dial.isEmpty()) {
+                (if (dial.isEmpty()) {
                     homeData
                 } else {
                     listOf(speedDialHeader(speedDialTitle, listenAgain)) + homeData.filterNot { it.isListenAgain }
-                }
+                }).filterNot { it.title.equals("From your library", ignoreCase = true) }
             val accountName = accountInfo?.first
             if (accountName.isNullOrBlank()) {
                 shelves
