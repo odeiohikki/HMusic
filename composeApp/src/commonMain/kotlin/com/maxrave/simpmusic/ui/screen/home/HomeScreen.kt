@@ -345,7 +345,9 @@ fun HomeScreen(
                     homeData
                 } else {
                     listOf(speedDialHeader(speedDialTitle, listenAgain)) + homeData.filterNot { it.isListenAgain }
-                }).filterNot { it.title.equals("From your library", ignoreCase = true) }
+                }).filterNot { shelf ->
+                    shelf.title.trim().lowercase() in setOf("from your library", "da sua biblioteca")
+                }
             val accountName = accountInfo?.first
             if (accountName.isNullOrBlank()) {
                 shelves
