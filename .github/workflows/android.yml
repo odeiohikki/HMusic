@@ -98,3 +98,5 @@ jobs:
 # Rebuild after localized Home library fallback fixes.
 
 # Rebuild after compacting Home local-playlist spacing.
+
+# Rebuild after Search screen navigation, history deletion, and filter ordering.
