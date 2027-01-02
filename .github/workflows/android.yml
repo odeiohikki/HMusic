@@ -75,7 +75,7 @@ jobs:
           touch local.properties
           tmp_file="$(mktemp)"
           grep -v '^DISCORD_CLIENT_ID=' local.properties > "$tmp_file" || true
-          printf 'DISCORD_CLIENT_ID=%s\\n' "$DISCORD_CLIENT_ID" >> "$tmp_file"
+          printf 'DISCORD_CLIENT_ID=%s\n' "$DISCORD_CLIENT_ID" >> "$tmp_file"
           mv "$tmp_file" local.properties
           echo "Discord OAuth client ID injected into local.properties for BuildKonfig."
 
