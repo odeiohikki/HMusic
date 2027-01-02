@@ -132,3 +132,5 @@ jobs:
 # Trigger ARM64 validation for local playlist covers, Home spacing, and HMusic launcher icon.
 
 # Re-run the signed ARM64 build after finalizing the Android picker URI handling.
+
+# Launcher resource inventory is emitted by the release build step.
