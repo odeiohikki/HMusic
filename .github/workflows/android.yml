@@ -98,8 +98,16 @@ jobs:
             exit 1
           fi
           echo "APK generated: ${apks[0]}"
-          echo "Launcher icon resources packaged in the APK:"
-          unzip -l "${apks[0]}" | grep -E 'res/(mipmap|drawable)' | grep -E 'ic_launcher|hmusic_launcher_art|resources\.arsc' || true
+          echo "APK launcher identity and icon entries:"
+          "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/aapt" dump badging "${apks[0]}" | grep -E "^(package:|application:|launchable-activity:|application-icon-)" || true
+          echo "Compiled launcher resources:"
+          "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/aapt" dump resources "${apks[0]}" | grep -E -A 3 -B 1 "mipmap/(ic_launcher|ic_launcher_round)|drawable/hmusic_launcher_art" || true
+          echo "Merged release manifest launcher declarations:"
+          if [ -f androidApp/build/outputs/logs/manifest-merger-release-report.txt ]; then
+            grep -n -E -A 3 -B 2 "AppIconLiquidGlass|android:icon|android:roundIcon|applicationId" androidApp/build/outputs/logs/manifest-merger-release-report.txt || true
+          else
+            find androidApp/build/intermediates/merged_manifests -name AndroidManifest.xml -print -exec grep -n -E "package=|android:icon|android:roundIcon|AppIconLiquidGlass" {} \; || true
+          fi
           if [ -f hmusic.jks ]; then
             BUILD_TOOLS_DIR="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
             "$BUILD_TOOLS_DIR/apksigner" verify --verbose "${apks[0]}"
