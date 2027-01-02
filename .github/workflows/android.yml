@@ -104,3 +104,5 @@ jobs:
 # Trigger ARM64 validation after restoring the SearchScreen icon import.
 
 # Trigger ARM64 validation after moving the player repeat/comments controls.
+
+# Trigger ARM64 validation after fixing QueueBottomSheet callback compatibility.
