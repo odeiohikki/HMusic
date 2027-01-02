@@ -706,91 +706,63 @@ fun HomeItemContentPlaylist(
                     is MonthlyRecapItem -> null
                     else -> null
                 }
+            val customCoverId =
+                when (data) {
+                    is LocalPlaylistEntity -> "local:${data.id}"
+                    is PlaylistsResult -> "youtube:${data.browseId}"
+                    is PlaylistEntity -> "youtube:${data.id}"
+                    else -> null
+                }
+            val placeholderPainter =
+                when (data) {
+                    is LocalPlaylistEntity -> painterPlaylistThumbnail(data.title, style = typo().bodySmall, thumbSize * 0.9f to thumbSize * 0.9f)
+                    is ChartItem -> painterPlaylistThumbnail(data.name, style = typo().bodySmall, thumbSize * 0.9f to thumbSize * 0.9f)
+                    is MonthlyRecapItem -> painterPlaylistThumbnail(data.title, style = typo().bodySmall, thumbSize * 0.9f to thumbSize * 0.9f)
+                    else -> rememberHolderPainter()
+                }
             Box {
-                AsyncImage(
-                    model =
-                        ImageRequest
-                            .Builder(LocalPlatformContext.current)
-                            .data(thumb)
-                            .diskCachePolicy(CachePolicy.ENABLED)
-                            .diskCacheKey(thumb)
-                            .crossfade(550)
-                            .build(),
-                    placeholder =
-                        when (data) {
-                            is LocalPlaylistEntity -> {
-                                painterPlaylistThumbnail(
-                                    data.title,
-                                    style = typo().bodySmall,
-                                    thumbSize * 0.9f to thumbSize * 0.9f,
-                                )
-                            }
-
-                            is ChartItem -> {
-                                painterPlaylistThumbnail(
-                                    data.name,
-                                    style = typo().bodySmall,
-                                    thumbSize * 0.9f to thumbSize * 0.9f,
-                                )
-                            }
-
-                            // A month whose top song has no artwork still has a name, and the
-                            // deterministic title tile reads as a playlist where the grey holder
-                            // reads as a failed load.
-                            is MonthlyRecapItem -> {
-                                painterPlaylistThumbnail(
-                                    data.title,
-                                    style = typo().bodySmall,
-                                    thumbSize * 0.9f to thumbSize * 0.9f,
-                                )
-                            }
-
-                            else -> {
-                                rememberHolderPainter()
-                            }
-                        },
-                    error =
-                        when (data) {
-                            is LocalPlaylistEntity -> {
-                                painterPlaylistThumbnail(
-                                    data.title,
-                                    style = typo().bodySmall,
-                                    thumbSize * 0.9f to thumbSize * 0.9f,
-                                )
-                            }
-
-                            is ChartItem -> {
-                                painterPlaylistThumbnail(
-                                    data.name,
-                                    style = typo().bodySmall,
-                                    thumbSize * 0.9f to thumbSize * 0.9f,
-                                )
-                            }
-
-                            // A month whose top song has no artwork still has a name, and the
-                            // deterministic title tile reads as a playlist where the grey holder
-                            // reads as a failed load.
-                            is MonthlyRecapItem -> {
-                                painterPlaylistThumbnail(
-                                    data.title,
-                                    style = typo().bodySmall,
-                                    thumbSize * 0.9f to thumbSize * 0.9f,
-                                )
-                            }
-
-                            else -> {
-                                rememberHolderPainter()
-                            }
-                        },
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier =
-                        (if (fillMaxWidth) Modifier.fillMaxWidth() else Modifier.size(thumbSize))
-                            .aspectRatio(1f)
-                            .clip(
-                                ArtworkShape,
-                            ).hoverZoom(hovered),
-                )
+                if (customCoverId != null) {
+                    EditablePlaylistCover(
+                        playlistId = customCoverId,
+                        model =
+                            ImageRequest
+                                .Builder(LocalPlatformContext.current)
+                                .data(thumb)
+                                .diskCachePolicy(CachePolicy.ENABLED)
+                                .diskCacheKey(thumb)
+                                .crossfade(550)
+                                .build(),
+                        placeholder = placeholderPainter,
+                        error = placeholderPainter,
+                        fallback = placeholderPainter,
+                        modifier =
+                            (if (fillMaxWidth) Modifier.fillMaxWidth() else Modifier.size(thumbSize))
+                                .aspectRatio(1f)
+                                .clip(ArtworkShape)
+                                .hoverZoom(hovered),
+                    )
+                } else {
+                    AsyncImage(
+                        model =
+                            ImageRequest
+                                .Builder(LocalPlatformContext.current)
+                                .data(thumb)
+                                .diskCachePolicy(CachePolicy.ENABLED)
+                                .diskCacheKey(thumb)
+                                .crossfade(550)
+                                .build(),
+                        placeholder = placeholderPainter,
+                        error = placeholderPainter,
+                        fallback = placeholderPainter,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier =
+                            (if (fillMaxWidth) Modifier.fillMaxWidth() else Modifier.size(thumbSize))
+                                .aspectRatio(1f)
+                                .clip(ArtworkShape)
+                                .hoverZoom(hovered),
+                    )
+                }
                 if (onPlay != null) HoverPlayButton(visible = hovered, onClick = onPlay)
             }
             Text(
