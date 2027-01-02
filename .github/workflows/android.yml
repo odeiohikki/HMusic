@@ -80,3 +80,5 @@ jobs:
           path: androidApp/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 14
+
+# Rebuild after Home playlist sections update.
